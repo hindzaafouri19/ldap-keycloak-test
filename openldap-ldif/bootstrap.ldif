@@ -1,0 +1,34 @@
+
+# admin user
+dn: cn=admin,dc=biat,dc=int
+changetype: add
+objectClass: simpleSecurityObject
+objectClass: organizationalRole
+cn: admin
+userPassword: AdminPass123
+description: LDAP Administrator
+
+# organisational unit for IT department
+dn: ou=BIAT-IT,dc=biat,dc=int
+changetype: add
+objectClass: organizationalUnit
+ou: BIAT-IT
+
+# Organizational unit: DIRECTION ADMINISTRATION DES SYSTEMES
+dn: ou=DIRECTION ADMINISTRATION DES SYSTEMES,ou=BIAT-IT,dc=biat,dc=int
+changetype: add
+objectClass: organizationalUnit
+ou: DIRECTION ADMINISTRATION DES SYSTEMES
+
+
+dn: uid=zied.abbes,ou=DIRECTION ADMINISTRATION DES SYSTEMES,ou=BIAT-IT,dc=biat,dc=int
+changetype: add
+objectClass: inetOrgPerson
+cn: ZIED ABBES
+sn: ABBES
+uid: zied.abbes
+mail: Zied.ABBES@biat-it.com.tn
+userPassword: password123
+manager: cn=SAMI LASSOUED,ou=DIRECTION ADMINISTRATION DES SYSTEMES,ou=BIAT-IT,dc=biat,dc=int
+
+

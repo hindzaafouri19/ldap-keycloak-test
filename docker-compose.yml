@@ -1,0 +1,76 @@
+version: '3'
+
+networks:
+  ldap_network:
+    driver: bridge
+
+services:
+  openldap:
+    image: osixia/openldap:latest
+    container_name: openldap
+    environment:
+      LDAP_BASE_DN: "dc=biat,dc=int"
+      LDAP_ORGANISATION: "BIAT IT"
+      LDAP_DOMAIN: "biat.int"
+      LDAP_ADMIN_PASSWORD: "AdminPass123"
+      LDAP_TLS: "false"   # disable TLS for now
+    volumes:
+      - ./openldap-ldif/bootstrap.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/50-bootstrap.ldif
+    networks:
+      - ldap_network
+    ports:
+      - "389:389"
+    command: --copy-service
+    restart: unless-stopped
+
+  phpldapadmin:
+    image: osixia/phpldapadmin:latest
+    container_name: phpldapadmin
+    environment:
+      PHPLDAPADMIN_LDAP_HOSTS: openldap
+      PHPLDAPADMIN_HTTPS: "false"
+    networks:
+      - ldap_network
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+    depends_on:
+      - openldap
+
+  postgres:
+    image: postgres:15
+    container_name: keycloak-db
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloakpass
+    networks:
+      - ldap_network
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: keycloak
+    command:
+      - start
+      - --http-enabled=true
+      - --http-port=8080
+      - --hostname-strict=false
+      - --hostname=localhost
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloakpass
+    ports:
+      - "8080:8080"
+    networks:
+      - ldap_network
+    depends_on:
+      - openldap
+      - postgres
+    restart: unless-stopped
